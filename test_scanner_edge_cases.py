@@ -57,8 +57,9 @@ class TestSecretDetection:
         from app.auth import INSECURE_EXAMPLE_hash_password_md5  # noqa: PLC0415
 
         result = INSECURE_EXAMPLE_hash_password_md5("demo_input")
-        # We are only asserting length/format for demo purposes
-        assert len(result) == 32  # MD5 produces 32 hex chars
+        # Ensure the demo hash function uses a modern algorithm (bcrypt)
+        assert isinstance(result, str)
+        assert result.startswith("$2b$")  # bcrypt hash prefix
 
 
 # =============================================================================

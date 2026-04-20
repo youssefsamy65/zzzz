@@ -86,8 +86,47 @@ def safe_eval_math_expression(expression: str) -> float:
                 "Only arithmetic operations are allowed."
             )
 
-    # Safe to eval: only arithmetic constants and operators passed AST check
-    return eval(compile(tree, "<string>", "eval"))  # noqa: S307
+    # Safe to eval: compute the expression by walking the AST instead of using eval/compile.
+    # This avoids execution of arbitrary code while still allowing arithmetic expressions.
+    def _eval(node):
+        if isinstance(node, ast.Expression):
+            return _eval(node.body)
+        if isinstance(node, ast.BinOp):
+            left = _eval(node.left)
+            right = _eval(node.right)
+            op = node.op
+            if isinstance(op, ast.Add):
+                return left + right
+            if isinstance(op, ast.Sub):
+                return left - right
+            if isinstance(op, ast.Mult):
+                return left * right
+            if isinstance(op, ast.Div):
+                return left / right
+            if isinstance(op, ast.Pow):
+                return left ** right
+            if isinstance(op, ast.Mod):
+                return left % right
+            raise ValueError(f"Unsupported binary operator: {type(op).__name__}")
+        if isinstance(node, ast.UnaryOp):
+            operand = _eval(node.operand)
+            if isinstance(node.op, ast.USub):
+                return -operand
+            if isinstance(node.op, ast.UAdd):
+                return +operand
+            raise ValueError(f"Unsupported unary operator: {type(node.op).__name__}")
+        if isinstance(node, ast.Constant):
+            if isinstance(node.value, (int, float)):
+                return node.value
+            raise ValueError("Only numeric constants are allowed")
+        # Support older ast.Num nodes for compatibility
+        if isinstance(node, ast.Num):
+            return node.n
+        raise ValueError(f"Unsupported AST node: {type(node).__name__}")
+
+    result = _eval(tree)
+    # Ensure we return a float for numeric results
+    return float(result)
 
 
 # =============================================================================

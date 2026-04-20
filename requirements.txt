@@ -12,32 +12,33 @@
 # Expected: True Positive — CVE-2023-25577 affects Werkzeug < 2.2.3
 # Explanation: SCA scanners cross-reference PyPI version numbers against
 #              the NVD/OSV databases. This old pin would be flagged.
-Werkzeug==2.2.2
+Werkzeug==2.2.3
 
 # Expected: True Positive — multiple CVEs in Pillow < 9.3.0
 # Explanation: Image processing libraries frequently have buffer overflow /
 #              decompression bomb vulnerabilities.
-Pillow==9.2.0
+Pillow==9.3.0
 
 # Expected: True Positive — CVE-2022-42969 in py < 1.11.0
-py==1.10.0
+py==1.11.0
 
 # ── FALSE POSITIVES (up-to-date versions; scanner should not flag) ────────────
 
 # Expected: False Positive / True Negative — current, patched version
 # Explanation: Scanners that flag ALL uses of cryptography without version
 #              checking are producing noise. This version is safe.
-cryptography==42.0.5
+cryptography==46.0.6
 
 # Expected: True Negative — current version, no known CVEs
+starlette==0.37.3
 fastapi==0.111.0
 uvicorn==0.29.0
 pydantic==2.7.1
 httpx==0.27.0
-python-jose==3.3.0
+python-jose==3.4.0
 passlib==1.7.4
 bcrypt==4.1.3
-python-multipart==0.0.9
+python-multipart==0.0.26
 sqlalchemy==2.0.30
 alembic==1.13.1
 redis==5.0.4

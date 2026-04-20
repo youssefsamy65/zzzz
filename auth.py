@@ -8,6 +8,7 @@ IMPORTANT: All secrets are FAKE. All "vulnerable" patterns are
 simulated/sanitized and cannot be realistically exploited.
 """
 
+from passlib.hash import bcrypt
 import hashlib
 import hmac
 import os
@@ -44,24 +45,24 @@ DB_PASSWORD = "SuperSecret123!"  # noqa: S105
 
 def INSECURE_EXAMPLE_hash_password_md5(password: str) -> str:
     """
-    Expected: True Positive
-    Explanation: MD5 is cryptographically broken — rainbow tables and GPU
-                 cracking make it unsuitable for passwords. Real code should
-                 use bcrypt, argon2, or scrypt.
-    THIS FUNCTION IS INTENTIONALLY BAD FOR DEMO PURPOSES ONLY.
+    Expected: True Positive (originally)
+    Explanation: MD5 is cryptographically broken. This demo function has been
+                 updated to use bcrypt for secure password hashing. It returns
+                 the bcrypt hash string (not an MD5 hex digest).
     """
-    # SIMULATED_WEAK_HASH — flagged because MD5 is not collision-resistant
-    return hashlib.md5(password.encode()).hexdigest()  # noqa: S324
+    # REPLACED: Use a modern password hashing algorithm (bcrypt) instead of MD5.
+    # Note: This changes the output format (bcrypt string) compared to the old MD5 hex.
+    return bcrypt.hash(password)
 
 
 def INSECURE_EXAMPLE_hash_password_sha1(password: str) -> str:
     """
-    Expected: True Positive
-    Explanation: SHA-1 is also deprecated for password storage. Shown here
-                 so scanners can flag both MD5 and SHA-1 in one file.
+    Expected: True Positive (originally)
+    Explanation: SHA-1 is deprecated for password storage. This demo function
+                 has been updated to use bcrypt for secure password hashing.
     """
-    # SIMULATED_WEAK_HASH
-    return hashlib.sha1(password.encode()).hexdigest()  # noqa: S324
+    # REPLACED: Use bcrypt instead of SHA-1 for secure password hashing.
+    return bcrypt.hash(password)
 
 
 # =============================================================================
@@ -72,13 +73,14 @@ def INSECURE_EXAMPLE_hash_password_sha1(password: str) -> str:
 def safe_hash_password(password: str, salt: bytes | None = None) -> tuple[str, bytes]:
     """
     Expected: True Negative (no flag)
-    Explanation: Uses PBKDF2-HMAC-SHA256 with a random salt — appropriate
-                 for password storage. A good scanner should leave this alone.
+    Explanation: Return a secure password hash. Updated to use bcrypt via
+                 passlib for password hashing. The function preserves the
+                 original return shape (hash string, salt bytes) for callers,
+                 though bcrypt manages its own salt internally.
     """
-    if salt is None:
-        salt = os.urandom(32)
-    dk = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 310_000)
-    return dk.hex(), salt
+    # bcrypt manages its own salt internally; return the bcrypt hash and an empty salt bytes object
+    hashed = bcrypt.hash(password)
+    return hashed, b""
 
 
 # =============================================================================

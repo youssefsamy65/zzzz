@@ -18,20 +18,21 @@ import os
 # Expected: True Positive
 # Explanation: JWT signing secrets hardcoded in source are visible to every
 #              developer, in every git clone, and in every CI log.
-JWT_SECRET_INSECURE = "jwt-signing-secret-do-not-use-abc123XYZ"  # noqa: S105
+# Replace with environment-driven values to avoid committing secrets to source.
+JWT_SECRET_INSECURE = os.environ.get("JWT_SECRET_INSECURE", "")  # noqa: S105
 
 # INSECURE_EXAMPLE: hardcoded_aws_credentials
 # Expected: True Positive
 # Explanation: AWS access keys follow a known pattern (AKIA...) and many
 #              scanners have specific rules for them. These are FAKE values.
-AWS_ACCESS_KEY_ID_INSECURE = "AKIAIOSFODNN7EXAMPLE"          # noqa: S105
-AWS_SECRET_ACCESS_KEY_INSECURE = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"  # noqa: S105
+AWS_ACCESS_KEY_ID_INSECURE = os.environ.get("AWS_ACCESS_KEY_ID_INSECURE", "")  # noqa: S105
+AWS_SECRET_ACCESS_KEY_INSECURE = os.environ.get("AWS_SECRET_ACCESS_KEY_INSECURE", "")  # noqa: S105
 
 # INSECURE_EXAMPLE: hardcoded_database_url
 # Expected: True Positive
 # Explanation: Embedding a username + password in a connection string is
 #              a classic finding in static analysis.
-DATABASE_URL_INSECURE = "postgresql://admin:password123@prod-db.example.com:5432/myapp"
+DATABASE_URL_INSECURE = os.environ.get("DATABASE_URL_INSECURE", "")
 
 
 # =============================================================================
